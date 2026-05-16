@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopQR — Créez votre boutique, partagez votre QR</title>
+  <meta name="description" content="Créez votre boutique en ligne professionnelle et générez un QR Code unique. Partagez, vendez, réservez via WhatsApp." />
+  <meta property="og:title" content="ShopQR — Boutique & QR Code Premium" />
+  <meta property="og:description" content="Plateforme e-commerce avec QR Code intégré. Scan → boutique instantanée." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fraunces:ital,wght@0,300;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- AOS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.css" />
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- AOS JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <!-- Swiper JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  :root {
+    --brand: #0f172a;
+    --accent: #f97316;
+    --accent2: #6366f1;
+    --glass: rgba(255,255,255,0.07);
+    --radius: 1.25rem;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Outfit', sans-serif; background: #0f172a; color: #f1f5f9; overflow-x: hidden; }
+  
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 3px; }
+
+  /* ── SPLASH ── */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0f172a;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1.5rem;
+  }
+  .splash-logo { font-size: 4rem; animation: pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+  .splash-bar { width: 200px; height: 3px; background: #1e293b; border-radius: 10px; overflow: hidden; }
+  .splash-fill { height: 100%; background: linear-gradient(90deg, #f97316, #6366f1); border-radius: 10px; animation: fillBar 1.8s ease-in-out forwards; }
+  @keyframes fillBar { from { width: 0%; } to { width: 100%; } }
+
+  /* ── LANDING ── */
+  #landing { min-height: 100vh; position: relative; overflow: hidden; }
+  .mesh-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 40%, rgba(99,102,241,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 60%, rgba(249,115,22,0.15) 0%, transparent 60%),
+                #0f172a;
+  }
+  .noise-overlay {
+    position: absolute; inset: 0; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3);
+    padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.8rem; color: #a5b4fc;
+  }
+  .hero-title {
+    font-family: 'Fraunces', serif; font-size: clamp(2.8rem, 8vw, 6rem); line-height: 1.05;
+    background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-title span { -webkit-text-fill-color: #f97316; }
+  .hero-sub { color: #94a3b8; font-size: clamp(1rem, 2vw, 1.2rem); max-width: 520px; line-height: 1.7; }
+  .btn-primary {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: white; border: none; cursor: pointer; font-weight: 700; font-size: 1rem;
+    padding: 1rem 2rem; border-radius: 100px;
+    box-shadow: 0 8px 30px rgba(249,115,22,0.4);
+    transition: all 0.3s; font-family: 'Outfit', sans-serif;
+    display: inline-flex; align-items: center; gap: 0.6rem;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(249,115,22,0.55); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    color: #f1f5f9; cursor: pointer; font-weight: 600; font-size: 1rem;
+    padding: 1rem 2rem; border-radius: 100px;
+    transition: all 0.3s; font-family: 'Outfit', sans-serif;
+    display: inline-flex; align-items: center; gap: 0.6rem;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
+  .stats-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius); padding: 1.5rem 2rem; text-align: center;
+    backdrop-filter: blur(10px);
+  }
+  .stats-card .num { font-family: 'Fraunces', serif; font-size: 2.5rem; color: #f97316; }
+  .floating-card {
+    position: absolute; background: rgba(255,255,255,0.06); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;
+    padding: 1rem 1.4rem; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 0.6rem;
+    animation: float 4s ease-in-out infinite;
+    white-space: nowrap;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  /* ── ADMIN PANEL ── */
+  #adminPanel { display: none; }
+  .admin-sidebar {
+    width: 260px; min-height: 100vh; background: #0f172a;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 1.5rem; position: fixed; top: 0; left: 0; z-index: 100;
+    transition: transform 0.3s;
+  }
+  .admin-sidebar .logo { font-family: 'Fraunces', serif; font-size: 1.6rem; color: #f97316; }
+  .nav-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.75rem 1rem; border-radius: 0.75rem; color: #94a3b8;
+    cursor: pointer; transition: all 0.2s; font-size: 0.9rem; font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+  .nav-item:hover, .nav-item.active { background: rgba(249,115,22,0.12); color: #f97316; }
+  .admin-main { margin-left: 260px; min-height: 100vh; padding: 2rem; background: #0b1120; }
+  .admin-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .section-title { font-family: 'Fraunces', serif; font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .section-sub { color: #64748b; font-size: 0.9rem; }
+  .card-admin {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius); padding: 1.75rem;
+  }
+  .label { font-size: 0.8rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: block; }
+  .input-field {
+    width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 0.75rem; padding: 0.75rem 1rem; color: #f1f5f9; font-size: 0.9rem;
+    font-family: 'Outfit', sans-serif; transition: all 0.2s; outline: none;
+  }
+  .input-field:focus { border-color: #f97316; background: rgba(249,115,22,0.05); }
+  .input-field::placeholder { color: #475569; }
+  textarea.input-field { resize: vertical; min-height: 80px; }
+  .btn-save {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: white; border: none; cursor: pointer; font-weight: 700;
+    padding: 0.75rem 1.75rem; border-radius: 0.75rem;
+    font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-save:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(249,115,22,0.4); }
+  .btn-outline {
+    background: transparent; border: 1px solid rgba(255,255,255,0.15);
+    color: #f1f5f9; cursor: pointer; font-weight: 600;
+    padding: 0.75rem 1.25rem; border-radius: 0.75rem;
+    font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3); }
+  .btn-danger {
+    background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3);
+    color: #f87171; cursor: pointer; font-weight: 600;
+    padding: 0.5rem 0.75rem; border-radius: 0.5rem;
+    font-family: 'Outfit', sans-serif; font-size: 0.8rem; transition: all 0.2s;
+  }
+  .btn-danger:hover { background: rgba(239,68,68,0.25); }
+
+  /* Product card in admin */
+  .product-card-admin {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 1rem; padding: 1rem; position: relative; overflow: hidden;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.2rem 0.6rem; border-radius: 100px; font-size: 0.7rem; font-weight: 700;
+  }
+  .badge-new { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+  .badge-promo { background: rgba(249,115,22,0.2); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+  .badge-best { background: rgba(234,179,8,0.2); color: #fbbf24; border: 1px solid rgba(234,179,8,0.3); }
+
+  /* QR Section */
+  .qr-wrap {
+    background: white; border-radius: 1rem; padding: 1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  #qrcode canvas, #qrcode img { border-radius: 0.5rem; }
+
+  /* ── CLIENT STORE VIEW ── */
+  #storeView { display: none; }
+  .store-navbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(15,23,42,0.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .store-hero {
+    min-height: 70vh; position: relative; overflow: hidden;
+    display: flex; align-items: center;
+  }
+  .store-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.3) 100%);
+  }
+  .store-hero-bg {
+    position: absolute; inset: 0; object-fit: cover; width: 100%; height: 100%;
+  }
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+  .product-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 1.25rem; overflow: hidden;
+    transition: all 0.3s; cursor: pointer; position: relative;
+  }
+  .product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.4); border-color: rgba(249,115,22,0.3); }
+  .product-img-wrap { height: 200px; overflow: hidden; position: relative; }
+  .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+  .product-info { padding: 1.1rem; }
+  .product-name { font-weight: 700; font-size: 1rem; margin-bottom: 0.3rem; color: #f1f5f9; }
+  .product-cat { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+  .price-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .price-new { font-family: 'Fraunces', serif; font-size: 1.3rem; color: #f97316; }
+  .price-old { font-size: 0.85rem; color: #64748b; text-decoration: line-through; }
+  .discount-pill { background: rgba(239,68,68,0.2); color: #f87171; border-radius: 100px; padding: 0.1rem 0.5rem; font-size: 0.7rem; font-weight: 700; }
+  .btn-whatsapp {
+    width: 100%; background: linear-gradient(135deg, #25d366, #128c7e);
+    color: white; border: none; cursor: pointer; font-weight: 700;
+    padding: 0.7rem; border-radius: 0.75rem;
+    font-family: 'Outfit', sans-serif; font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    transition: all 0.2s;
+  }
+  .btn-whatsapp:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,211,102,0.4); }
+  .btn-reserve {
+    width: 100%; background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white; border: none; cursor: pointer; font-weight: 700;
+    padding: 0.7rem; border-radius: 0.75rem;
+    font-family: 'Outfit', sans-serif; font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    transition: all 0.2s;
+  }
+  .btn-reserve:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+
+  /* Floating WA button */
+  .fab-wa {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 999;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; color: white; cursor: pointer;
+    box-shadow: 0 8px 30px rgba(37,211,102,0.5);
+    animation: fabPulse 2s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+  .fab-wa:hover { transform: scale(1.1); }
+  @keyframes fabPulse {
+    0%,100%{ box-shadow: 0 8px 30px rgba(37,211,102,0.5); }
+    50%{ box-shadow: 0 8px 50px rgba(37,211,102,0.8), 0 0 0 12px rgba(37,211,102,0.1); }
+  }
+
+  /* Feature strips */
+  .feature-strip {
+    display: flex; gap: 1rem; overflow-x: auto; padding: 0.5rem 0;
+    scrollbar-width: none;
+  }
+  .feature-strip::-webkit-scrollbar { display: none; }
+  .feature-pill {
+    flex-shrink: 0; display: flex; align-items: center; gap: 0.5rem;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    padding: 0.6rem 1.1rem; border-radius: 100px; font-size: 0.8rem; color: #94a3b8;
+    white-space: nowrap;
+  }
+  .feature-pill i { color: #f97316; }
+
+  /* Tabs */
+  .tab-btn {
+    padding: 0.6rem 1.25rem; border-radius: 100px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; border: 1px solid transparent; color: #64748b;
+    font-family: 'Outfit', sans-serif; background: transparent;
+  }
+  .tab-btn.active { background: rgba(249,115,22,0.15); color: #f97316; border-color: rgba(249,115,22,0.3); }
+  .tab-btn:hover:not(.active) { color: #94a3b8; background: rgba(255,255,255,0.05); }
+
+  /* Image upload areas */
+  .upload-zone {
+    border: 2px dashed rgba(255,255,255,0.1); border-radius: 1rem;
+    padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s;
+    background: rgba(255,255,255,0.02);
+  }
+  .upload-zone:hover { border-color: #f97316; background: rgba(249,115,22,0.04); }
+  .upload-zone img { max-height: 120px; max-width: 100%; object-fit: contain; border-radius: 0.5rem; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+    z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.5rem;
+    padding: 2rem; width: 100%; max-width: 560px;
+    transform: translateY(20px); transition: transform 0.3s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-backdrop.open .modal-box { transform: translateY(0); }
+
+  /* Color inputs */
+  .color-row { display: flex; align-items: center; gap: 1rem; }
+  input[type="color"] { width: 44px; height: 44px; border-radius: 0.5rem; border: none; cursor: pointer; padding: 2px; background: transparent; }
+
+  /* Mobile sidebar toggle */
+  .sidebar-toggle { display: none; }
+  @media (max-width: 768px) {
+    .admin-sidebar { transform: translateX(-100%); }
+    .admin-sidebar.open { transform: translateX(0); }
+    .admin-main { margin-left: 0; padding: 1rem; }
+    .sidebar-toggle { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: rgba(249,115,22,0.15); border: 1px solid rgba(249,115,22,0.3); border-radius: 0.75rem; cursor: pointer; color: #f97316; }
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+    .product-img-wrap { height: 150px; }
+  }
+
+  /* Admin section tabs */
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 1rem;
+    padding: 0.75rem 1.5rem; font-size: 0.9rem; z-index: 9999; pointer-events: none;
+    opacity: 0; transition: all 0.3s; white-space: nowrap;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success i { color: #4ade80; }
+  .toast.error i { color: #f87171; }
+
+  /* Category filter buttons */
+  .cat-filter {
+    padding: 0.5rem 1rem; border-radius: 100px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.1); color: #94a3b8;
+    background: transparent; font-family: 'Outfit', sans-serif; transition: all 0.2s;
+  }
+  .cat-filter.active, .cat-filter:hover { background: rgba(249,115,22,0.15); color: #f97316; border-color: rgba(249,115,22,0.3); }
+
+  /* Preview banner */
+  .preview-banner { position: relative; width: 100%; height: 300px; overflow: hidden; border-radius: 1rem; background: #1e293b; }
+  .preview-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Stock badge */
+  .stock-ok { color: #4ade80; font-size: 0.75rem; font-weight: 600; }
+  .stock-low { color: #fbbf24; font-size: 0.75rem; font-weight: 600; }
+  .stock-out { color: #f87171; font-size: 0.75rem; font-weight: 600; }
+
+  /* Swiper custom */
+  .swiper-pagination-bullet { background: #94a3b8; }
+  .swiper-pagination-bullet-active { background: #f97316; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SPLASH SCREEN
+═══════════════════════════════════════════ -->
+<div id="splash">
+  <div class="splash-logo">🛍️</div>
+  <div style="font-family:'Fraunces',serif;font-size:1.8rem;color:#f1f5f9;">ShopQR</div>
+  <div style="color:#64748b;font-size:0.85rem;">Chargement de la plateforme…</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     LANDING PAGE
+═══════════════════════════════════════════ -->
+<div id="landing">
+  <div class="mesh-bg"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- Navbar -->
+  <nav style="position:relative;z-index:10;padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.05);">
+    <div style="font-family:'Fraunces',serif;font-size:1.6rem;color:#f97316;display:flex;align-items:center;gap:0.5rem;">
+      🛍️ <span>ShopQR</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <button class="btn-secondary" style="padding:0.6rem 1.25rem;font-size:0.85rem;" onclick="openAdmin()">
+        <i class="fas fa-th-large"></i> Dashboard
+      </button>
+      <button class="btn-primary" style="padding:0.6rem 1.25rem;font-size:0.85rem;" onclick="openAdmin()">
+        <i class="fas fa-plus"></i> Créer une boutique
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div style="position:relative;z-index:5;max-width:1200px;margin:0 auto;padding:5rem 2rem 3rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;">
+    <div>
+      <div class="hero-badge" data-aos="fade-up" data-aos-delay="0">
+        <i class="fas fa-bolt" style="color:#f97316;"></i>
+        Plateforme e-commerce 2026
+      </div>
+      <h1 class="hero-title" data-aos="fade-up" data-aos-delay="100" style="margin:1.25rem 0;">
+        Votre boutique.<br/>
+        Votre <span>QR Code</span>.<br/>
+        Vos clients.
+      </h1>
+      <p class="hero-sub" data-aos="fade-up" data-aos-delay="200">
+        Créez une boutique en ligne ultra-moderne en quelques minutes. Générez un QR Code unique. Vos clients scannent et commandent directement sur WhatsApp.
+      </p>
+      <div style="display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap;" data-aos="fade-up" data-aos-delay="300">
+        <button class="btn-primary" onclick="openAdmin()">
+          <i class="fas fa-rocket"></i> Créer ma boutique gratuite
+        </button>
+        <button class="btn-secondary" onclick="previewDemo()">
+          <i class="fas fa-eye"></i> Voir une démo
+        </button>
+      </div>
+      <div style="display:flex;gap:2rem;margin-top:2.5rem;flex-wrap:wrap;" data-aos="fade-up" data-aos-delay="400">
+        <div class="stats-card"><div class="num">0€</div><div style="color:#64748b;font-size:0.8rem;margin-top:0.3rem;">Coût de départ</div></div>
+        <div class="stats-card"><div class="num">2min</div><div style="color:#64748b;font-size:0.8rem;margin-top:0.3rem;">Pour créer</div></div>
+        <div class="stats-card"><div class="num">100%</div><div style="color:#64748b;font-size:0.8rem;margin-top:0.3rem;">Mobile-ready</div></div>
+      </div>
+    </div>
+
+    <!-- Phone mockup -->
+    <div style="position:relative;display:flex;align-items:center;justify-content:center;" data-aos="fade-left" data-aos-delay="200">
+      <div style="width:280px;height:560px;background:linear-gradient(180deg,#1e293b,#0f172a);border-radius:2.5rem;border:2px solid rgba(255,255,255,0.12);overflow:hidden;position:relative;box-shadow:0 40px 100px rgba(0,0,0,0.6);">
+        <div style="position:absolute;top:0;inset-x:0;height:280px;background:linear-gradient(135deg,#f97316,#ea580c);opacity:0.9;"></div>
+        <div style="position:absolute;top:1rem;inset-x:0;text-align:center;">
+          <div style="width:50px;height:50px;background:white;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🛍️</div>
+          <div style="font-family:'Fraunces',serif;font-size:1.2rem;color:white;margin-top:0.5rem;font-weight:700;">Ma Boutique</div>
+          <div style="color:rgba(255,255,255,0.7);font-size:0.7rem;">Mode & Tendances</div>
+        </div>
+        <div style="position:absolute;top:200px;inset-x:0;padding:0.75rem;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+          <div style="background:rgba(255,255,255,0.07);border-radius:0.75rem;padding:0.6rem;">
+            <div style="height:70px;background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:0.5rem;margin-bottom:0.4rem;"></div>
+            <div style="font-size:0.65rem;color:#f1f5f9;font-weight:600;">Produit 1</div>
+            <div style="font-size:0.7rem;color:#f97316;font-weight:700;">25 000 FCFA</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.07);border-radius:0.75rem;padding:0.6rem;">
+            <div style="height:70px;background:linear-gradient(135deg,#f97316,#ea580c);border-radius:0.5rem;margin-bottom:0.4rem;"></div>
+            <div style="font-size:0.65rem;color:#f1f5f9;font-weight:600;">Produit 2</div>
+            <div style="font-size:0.7rem;color:#f97316;font-weight:700;">18 000 FCFA</div>
+          </div>
+        </div>
+        <div style="position:absolute;bottom:1rem;inset-x:0.75rem;">
+          <div style="background:linear-gradient(135deg,#25d366,#128c7e);border-radius:0.75rem;padding:0.5rem;text-align:center;color:white;font-size:0.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+            <i class="fab fa-whatsapp"></i> Commander sur WhatsApp
+          </div>
+        </div>
+      </div>
+      <!-- QR Card flottant -->
+      <div class="floating-card" style="top:10%;right:-10%;">
+        <div style="width:48px;height:48px;background:#1e293b;border-radius:0.5rem;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-qrcode" style="font-size:1.3rem;color:#f97316;"></i>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;">QR Code généré</div>
+          <div style="font-size:0.7rem;color:#64748b;">Scan → Boutique</div>
+        </div>
+      </div>
+      <div class="floating-card" style="bottom:15%;left:-5%;animation-delay:1.5s;">
+        <i class="fas fa-check-circle" style="color:#4ade80;"></i>
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;">Commande reçue!</div>
+          <div style="font-size:0.7rem;color:#64748b;">Via WhatsApp</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div style="position:relative;z-index:5;max-width:1200px;margin:3rem auto;padding:0 2rem;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem;">
+      <div class="card-admin" data-aos="fade-up" data-aos-delay="0">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">🏪</div>
+        <div style="font-weight:700;margin-bottom:0.4rem;">Boutique Pro</div>
+        <div style="color:#64748b;font-size:0.85rem;">Design premium style Shopify, ultra-responsive mobile & desktop.</div>
+      </div>
+      <div class="card-admin" data-aos="fade-up" data-aos-delay="80">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">📱</div>
+        <div style="font-weight:700;margin-bottom:0.4rem;">QR Code HD</div>
+        <div style="color:#64748b;font-size:0.85rem;">QR personnalisé avec logo, téléchargeable en PNG, SVG, PDF.</div>
+      </div>
+      <div class="card-admin" data-aos="fade-up" data-aos-delay="160">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">💬</div>
+        <div style="font-weight:700;margin-bottom:0.4rem;">WhatsApp Direct</div>
+        <div style="color:#64748b;font-size:0.85rem;">Chaque produit ouvre WhatsApp avec un message pré-rempli.</div>
+      </div>
+      <div class="card-admin" data-aos="fade-up" data-aos-delay="240">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">⚡</div>
+        <div style="font-weight:700;margin-bottom:0.4rem;">GitHub Pages</div>
+        <div style="color:#64748b;font-size:0.85rem;">Un seul fichier HTML — déployez sur GitHub, Netlify, Vercel.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN PANEL
+═══════════════════════════════════════════ -->
+<div id="adminPanel">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div style="margin-bottom:2rem;">
+      <div class="logo">🛍️ ShopQR</div>
+      <div style="color:#475569;font-size:0.75rem;margin-top:0.2rem;">Dashboard Admin</div>
+    </div>
+    <nav>
+      <div class="nav-item active" data-section="sInfo" onclick="showSection('sInfo',this)">
+        <i class="fas fa-store" style="width:18px;text-align:center;"></i> Infos boutique
+      </div>
+      <div class="nav-item" data-section="sAppearance" onclick="showSection('sAppearance',this)">
+        <i class="fas fa-paint-brush" style="width:18px;text-align:center;"></i> Apparence
+      </div>
+      <div class="nav-item" data-section="sProducts" onclick="showSection('sProducts',this)">
+        <i class="fas fa-box" style="width:18px;text-align:center;"></i> Produits
+      </div>
+      <div class="nav-item" data-section="sServices" onclick="showSection('sServices',this)">
+        <i class="fas fa-concierge-bell" style="width:18px;text-align:center;"></i> Services / Résa
+      </div>
+      <div class="nav-item" data-section="sQR" onclick="showSection('sQR',this)">
+        <i class="fas fa-qrcode" style="width:18px;text-align:center;"></i> QR Code
+      </div>
+      <div class="nav-item" data-section="sPreview" onclick="showSection('sPreview',this)">
+        <i class="fas fa-eye" style="width:18px;text-align:center;"></i> Aperçu boutique
+      </div>
+    </nav>
+    <div style="margin-top:auto;padding-top:2rem;border-top:1px solid rgba(255,255,255,0.06);">
+      <button class="btn-save" style="width:100%;" onclick="openStore()">
+        <i class="fas fa-external-link-alt"></i> Voir la boutique
+      </button>
+      <button class="btn-outline" style="width:100%;margin-top:0.75rem;" onclick="goHome()">
+        <i class="fas fa-home"></i> Retour accueil
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sidebar overlay for mobile -->
+  <div id="sidebarOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;" onclick="toggleSidebar()"></div>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- Topbar -->
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div>
+          <div style="font-size:1.1rem;font-weight:700;" id="topbarTitle">Infos boutique</div>
+          <div style="color:#475569;font-size:0.8rem;">Configurez votre boutique</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <button class="btn-save" onclick="saveAll()">
+          <i class="fas fa-save"></i> Enregistrer
+        </button>
+        <button class="btn-outline" onclick="openStore()">
+          <i class="fas fa-eye"></i> Voir
+        </button>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: INFOS BOUTIQUE ─── -->
+    <div id="sInfo" class="admin-section active">
+      <div style="margin-bottom:1.5rem;">
+        <div class="section-title">Informations boutique</div>
+        <div class="section-sub">Les détails essentiels de votre boutique</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card-admin" style="grid-column:1/-1;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+            <div>
+              <label class="label">Nom de la boutique *</label>
+              <input id="shopName" class="input-field" placeholder="Ex: Fatou Mode Dakar" />
+            </div>
+            <div>
+              <label class="label">Slogan</label>
+              <input id="shopSlogan" class="input-field" placeholder="Ex: Qualité & Style Premium" />
+            </div>
+            <div style="grid-column:1/-1;">
+              <label class="label">Description</label>
+              <textarea id="shopDesc" class="input-field" placeholder="Décrivez votre boutique en quelques mots…"></textarea>
+            </div>
+            <div>
+              <label class="label">Numéro WhatsApp *</label>
+              <input id="shopWA" class="input-field" placeholder="Ex: +221771234567" />
+              <div style="color:#64748b;font-size:0.75rem;margin-top:0.4rem;"><i class="fas fa-info-circle"></i> Format international sans espaces</div>
+            </div>
+            <div>
+              <label class="label">Catégorie principale</label>
+              <select id="shopCategory" class="input-field" style="appearance:none;">
+                <option value="mode">Mode & Vêtements</option>
+                <option value="cosmetique">Cosmétique & Beauté</option>
+                <option value="alimentation">Alimentation</option>
+                <option value="electronique">Électronique</option>
+                <option value="salonbeaute">Salon de Beauté / SPA</option>
+                <option value="restaurant">Restaurant / Traiteur</option>
+                <option value="autre">Autre</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Lien public de la boutique</label>
+              <input id="shopURL" class="input-field" placeholder="https://username.github.io/ma-boutique/" />
+              <div style="color:#64748b;font-size:0.75rem;margin-top:0.4rem;"><i class="fas fa-info-circle"></i> Ce lien sera encodé dans le QR Code</div>
+            </div>
+            <div>
+              <label class="label">Adresse / Localisation</label>
+              <input id="shopAddress" class="input-field" placeholder="Ex: Plateau, Dakar, Sénégal" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: APPARENCE ─── -->
+    <div id="sAppearance" class="admin-section">
+      <div style="margin-bottom:1.5rem;">
+        <div class="section-title">Apparence</div>
+        <div class="section-sub">Logo, bannière et couleurs de votre boutique</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card-admin">
+          <div style="font-weight:700;margin-bottom:1rem;font-size:1rem;"><i class="fas fa-image" style="color:#f97316;margin-right:0.5rem;"></i>Logo</div>
+          <div class="upload-zone" onclick="document.getElementById('logoInput').click()" id="logoZone">
+            <input type="file" id="logoInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)"/>
+            <div id="logoPreviewWrap" style="display:none;"><img id="logoPreview" src="" alt="Logo" /></div>
+            <div id="logoPlaceholder"><i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:#475569;margin-bottom:0.75rem;display:block;"></i>
+              <div style="color:#94a3b8;font-size:0.85rem;">Cliquer ou glisser le logo</div>
+              <div style="color:#475569;font-size:0.75rem;margin-top:0.25rem;">PNG, JPG — max 2MB</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-admin">
+          <div style="font-weight:700;margin-bottom:1rem;font-size:1rem;"><i class="fas fa-panorama" style="color:#f97316;margin-right:0.5rem;"></i>Bannière Hero</div>
+          <div class="upload-zone" onclick="document.getElementById('bannerInput').click()" id="bannerZone" style="padding:1rem;">
+            <input type="file" id="bannerInput" accept="image/*" style="display:none;" onchange="handleBannerUpload(event)"/>
+            <div id="bannerPreviewWrap" style="display:none;"><img id="bannerPreview" src="" alt="Bannière" style="max-height:120px;width:100%;object-fit:cover;border-radius:0.5rem;" /></div>
+            <div id="bannerPlaceholder"><i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:#475569;margin-bottom:0.75rem;display:block;"></i>
+              <div style="color:#94a3b8;font-size:0.85rem;">Cliquer pour la bannière</div>
+              <div style="color:#475569;font-size:0.75rem;margin-top:0.25rem;">Recommandé : 1200×400px</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-admin">
+          <div style="font-weight:700;margin-bottom:1rem;font-size:1rem;"><i class="fas fa-palette" style="color:#f97316;margin-right:0.5rem;"></i>Couleurs</div>
+          <div style="display:grid;gap:0.75rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label class="label" style="margin:0;">Couleur principale</label>
+              <div class="color-row">
+                <input type="color" id="colorPrimary" value="#f97316" oninput="updateColors()" />
+                <input id="colorPrimaryHex" class="input-field" style="width:100px;padding:0.4rem 0.75rem;font-size:0.8rem;" value="#f97316" oninput="syncColor('colorPrimary',this)" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label class="label" style="margin:0;">Couleur secondaire</label>
+              <div class="color-row">
+                <input type="color" id="colorSecondary" value="#6366f1" oninput="updateColors()" />
+                <input id="colorSecondaryHex" class="input-field" style="width:100px;padding:0.4rem 0.75rem;font-size:0.8rem;" value="#6366f1" oninput="syncColor('colorSecondary',this)" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <label class="label" style="margin:0;">Couleur de fond</label>
+              <div class="color-row">
+                <input type="color" id="colorBg" value="#0f172a" oninput="updateColors()" />
+                <input id="colorBgHex" class="input-field" style="width:100px;padding:0.4rem 0.75rem;font-size:0.8rem;" value="#0f172a" oninput="syncColor('colorBg',this)" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-admin">
+          <div style="font-weight:700;margin-bottom:1rem;font-size:1rem;"><i class="fas fa-star" style="color:#f97316;margin-right:0.5rem;"></i>Message promo</div>
+          <div style="margin-bottom:0.75rem;">
+            <label class="label">Texte de promotion</label>
+            <input id="promoText" class="input-field" placeholder="Ex: -30% sur tout ce weekend ! 🎉" />
+          </div>
+          <div>
+            <label class="label">Message de livraison</label>
+            <input id="deliveryText" class="input-field" placeholder="Ex: Livraison gratuite dès 20 000 FCFA" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: PRODUITS ─── -->
+    <div id="sProducts" class="admin-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:gap;">
+        <div>
+          <div class="section-title">Produits</div>
+          <div class="section-sub">Gérez votre catalogue</div>
+        </div>
+        <button class="btn-save" onclick="openProductModal()">
+          <i class="fas fa-plus"></i> Ajouter un produit
+        </button>
+      </div>
+
+      <!-- Category input -->
+      <div class="card-admin" style="margin-bottom:1.5rem;">
+        <div style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <label class="label">Ajouter une catégorie</label>
+            <input id="newCategory" class="input-field" placeholder="Ex: Robes, Chaussures, Accessoires…" />
+          </div>
+          <button class="btn-outline" onclick="addCategory()"><i class="fas fa-plus"></i> Ajouter</button>
+        </div>
+        <div id="categoryList" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;"></div>
+      </div>
+
+      <div id="productList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;">
+        <div style="text-align:center;padding:3rem;color:#475569;grid-column:1/-1;border:2px dashed rgba(255,255,255,0.07);border-radius:1rem;">
+          <i class="fas fa-box-open" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;"></i>
+          Aucun produit. Cliquez sur "Ajouter un produit".
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: SERVICES ─── -->
+    <div id="sServices" class="admin-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+        <div>
+          <div class="section-title">Services & Réservations</div>
+          <div class="section-sub">Pour salons, spas, restaurants…</div>
+        </div>
+        <button class="btn-save" onclick="openServiceModal()">
+          <i class="fas fa-plus"></i> Ajouter un service
+        </button>
+      </div>
+      <div class="card-admin" style="margin-bottom:1.5rem;">
+        <div style="font-weight:700;margin-bottom:0.75rem;"><i class="fas fa-info-circle" style="color:#6366f1;margin-right:0.5rem;"></i>Message de réservation WhatsApp</div>
+        <input id="reservationMsg" class="input-field" placeholder="Ex: Bonjour, je souhaite réserver un rendez-vous" />
+        <div style="color:#64748b;font-size:0.75rem;margin-top:0.4rem;">Ce message sera pré-rempli dans WhatsApp quand le client clique sur "Réserver"</div>
+      </div>
+      <div id="serviceList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;">
+        <div style="text-align:center;padding:3rem;color:#475569;grid-column:1/-1;border:2px dashed rgba(255,255,255,0.07);border-radius:1rem;">
+          <i class="fas fa-concierge-bell" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;"></i>
+          Aucun service. Cliquez sur "Ajouter un service".
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: QR CODE ─── -->
+    <div id="sQR" class="admin-section">
+      <div style="margin-bottom:1.5rem;">
+        <div class="section-title">Générateur QR Code</div>
+        <div class="section-sub">QR Code unique pour votre boutique</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:1.5rem;align-items:start;">
+        <!-- Config -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+          <div class="card-admin">
+            <div style="font-weight:700;margin-bottom:1rem;"><i class="fas fa-link" style="color:#f97316;margin-right:0.5rem;"></i>Lien encodé</div>
+            <div style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);border-radius:0.75rem;padding:0.75rem 1rem;font-size:0.85rem;color:#fb923c;word-break:break-all;" id="qrURLDisplay">
+              Configurez d'abord le lien dans "Infos boutique"
+            </div>
+            <div style="color:#64748b;font-size:0.75rem;margin-top:0.5rem;"><i class="fas fa-shield-alt"></i> Le QR contient uniquement ce lien — scan rapide garanti</div>
+          </div>
+          <div class="card-admin">
+            <div style="font-weight:700;margin-bottom:1rem;"><i class="fas fa-sliders-h" style="color:#f97316;margin-right:0.5rem;"></i>Personnalisation</div>
+            <div style="display:grid;gap:0.75rem;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <label class="label" style="margin:0;">Couleur QR</label>
+                <div class="color-row">
+                  <input type="color" id="qrColor" value="#0f172a" />
+                  <input class="input-field" style="width:90px;padding:0.4rem 0.6rem;font-size:0.8rem;" value="#0f172a" />
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <label class="label" style="margin:0;">Fond QR</label>
+                <div class="color-row">
+                  <input type="color" id="qrBgColor" value="#ffffff" />
+                  <input class="input-field" style="width:90px;padding:0.4rem 0.6rem;font-size:0.8rem;" value="#ffffff" />
+                </div>
+              </div>
+              <div>
+                <label class="label">Taille (px)</label>
+                <input id="qrSize" class="input-field" type="number" value="300" min="150" max="600" step="50" />
+              </div>
+              <div>
+                <label class="label">Niveau de correction</label>
+                <select id="qrECC" class="input-field" style="appearance:none;">
+                  <option value="M">Moyen (recommandé avec logo)</option>
+                  <option value="H">Élevé (meilleure fiabilité)</option>
+                  <option value="L">Bas (scan plus rapide)</option>
+                  <option value="Q">Qualité</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="btn-save" style="width:100%;" onclick="generateQR()">
+            <i class="fas fa-qrcode"></i> Générer / Régénérer le QR
+          </button>
+        </div>
+
+        <!-- QR Preview & Download -->
+        <div class="card-admin" style="text-align:center;">
+          <div style="font-weight:700;margin-bottom:1.5rem;font-size:1rem;"><i class="fas fa-eye" style="color:#f97316;margin-right:0.5rem;"></i>Aperçu du QR Code</div>
+          <div id="qrPreviewWrap" style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;">
+            <!-- QR Container with logo overlay -->
+            <div style="position:relative;display:inline-block;">
+              <div class="qr-wrap" id="qrWrapper">
+                <div id="qrcode" style="line-height:0;"></div>
+              </div>
+              <!-- Logo overlay -->
+              <div id="qrLogoOverlay" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:white;display:none;align-items:center;justify-content:center;overflow:hidden;border:3px solid white;box-shadow:0 2px 12px rgba(0,0,0,0.25);">
+                <img id="qrLogoImg" src="" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+              </div>
+            </div>
+            <div style="color:#64748b;font-size:0.8rem;max-width:220px;line-height:1.5;">
+              Scannez ce QR avec la caméra de votre téléphone pour ouvrir la boutique
+            </div>
+            <!-- Download buttons -->
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;">
+              <button class="btn-outline" onclick="downloadQRPNG()">
+                <i class="fas fa-download"></i> PNG
+              </button>
+              <button class="btn-outline" onclick="downloadQRSVG()">
+                <i class="fas fa-download"></i> SVG
+              </button>
+              <button class="btn-save" onclick="downloadQRPDF()">
+                <i class="fas fa-file-pdf"></i> PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: PREVIEW ─── -->
+    <div id="sPreview" class="admin-section">
+      <div style="margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div class="section-title">Aperçu boutique</div>
+          <div class="section-sub">Vue client de votre boutique</div>
+        </div>
+        <button class="btn-save" onclick="openStore()">
+          <i class="fas fa-external-link-alt"></i> Plein écran
+        </button>
+      </div>
+      <div style="background:#0f172a;border-radius:1.25rem;overflow:hidden;border:1px solid rgba(255,255,255,0.08);">
+        <div style="background:#1e293b;padding:0.6rem 1rem;display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid rgba(255,255,255,0.06);">
+          <div style="width:12px;height:12px;border-radius:50%;background:#ef4444;"></div>
+          <div style="width:12px;height:12px;border-radius:50%;background:#fbbf24;"></div>
+          <div style="width:12px;height:12px;border-radius:50%;background:#4ade80;"></div>
+          <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:100px;height:28px;margin:0 1rem;display:flex;align-items:center;padding:0 0.75rem;">
+            <span style="font-size:0.75rem;color:#64748b;" id="previewURLBar">boutique-preview</span>
+          </div>
+        </div>
+        <div id="inlinePreview" style="pointer-events:none;transform-origin:top;min-height:500px;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CLIENT STORE VIEW
+═══════════════════════════════════════════ -->
+<div id="storeView">
+  <!-- Navbar -->
+  <nav class="store-navbar" id="storeNavbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <div id="storeNavLogo" style="width:38px;height:38px;border-radius:50%;overflow:hidden;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🛍️</div>
+      <div>
+        <div style="font-weight:800;font-size:0.95rem;" id="storeNavName">Ma Boutique</div>
+        <div style="font-size:0.7rem;color:#64748b;" id="storeNavSlogan">Votre boutique premium</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="storeWABtn" class="btn-whatsapp" style="width:auto;padding:0.5rem 1rem;font-size:0.8rem;" onclick="openWA('boutique')">
+        <i class="fab fa-whatsapp"></i> <span class="hidden sm:inline">Contact</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="store-hero" id="storeHero" style="background:linear-gradient(135deg,#0f172a,#1e293b);">
+    <div class="store-hero-overlay"></div>
+    <img id="storeHeroBg" src="" alt="" class="store-hero-bg" style="display:none;" />
+    <div style="position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:3rem 1.5rem;width:100%;">
+      <div id="storeHeroLogo" style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:1.5rem;overflow:hidden;border:2px solid rgba(255,255,255,0.15);">🛍️</div>
+      <div id="storePromoBar" style="display:none;background:rgba(249,115,22,0.2);border:1px solid rgba(249,115,22,0.4);border-radius:100px;padding:0.35rem 1rem;font-size:0.8rem;color:#fb923c;font-weight:600;display:inline-flex;align-items:center;gap:0.4rem;margin-bottom:0.75rem;">
+        <i class="fas fa-tag"></i> <span id="storePromoText"></span>
+      </div>
+      <h1 style="font-family:'Fraunces',serif;font-size:clamp(2rem,6vw,4rem);margin-bottom:0.5rem;" id="storeHeroName">Ma Boutique</h1>
+      <p style="color:rgba(255,255,255,0.7);font-size:1rem;max-width:500px;margin-bottom:0.5rem;" id="storeHeroSlogan"></p>
+      <p style="color:rgba(255,255,255,0.5);font-size:0.85rem;margin-bottom:1.5rem;" id="storeHeroDesc"></p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="scrollToProducts()">
+          <i class="fas fa-shopping-bag"></i> Voir les produits
+        </button>
+        <button class="btn-whatsapp" style="width:auto;" onclick="openWA('bonjour')">
+          <i class="fab fa-whatsapp"></i> Nous contacter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promo strip -->
+  <div id="storeFeatureStrip" style="padding:1rem 1.5rem;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.05);">
+    <div class="feature-strip" id="featureStripItems">
+      <div class="feature-pill"><i class="fas fa-shipping-fast"></i> Livraison rapide</div>
+      <div class="feature-pill"><i class="fas fa-shield-alt"></i> Paiement sécurisé</div>
+      <div class="feature-pill"><i class="fab fa-whatsapp"></i> Commande WhatsApp</div>
+      <div class="feature-pill"><i class="fas fa-undo"></i> Retour facile</div>
+      <div class="feature-pill"><i class="fas fa-headset"></i> Support 7j/7</div>
+    </div>
+  </div>
+
+  <!-- Products Section -->
+  <div id="storeProductsSection" style="max-width:1200px;margin:0 auto;padding:3rem 1.5rem;">
+    <!-- Category filters -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem;">
+      <h2 style="font-family:'Fraunces',serif;font-size:1.75rem;"><i class="fas fa-box" style="color:#f97316;margin-right:0.5rem;"></i>Nos Produits</h2>
+      <div id="storeCatFilters" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="cat-filter active" data-cat="all" onclick="filterStoreProducts('all',this)">Tout</button>
+      </div>
+    </div>
+    <div class="product-grid" id="storeProductGrid">
+      <div style="text-align:center;padding:3rem;color:#475569;grid-column:1/-1;">
+        <i class="fas fa-box-open" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;"></i>
+        Aucun produit ajouté. Revenez plus tard.
+      </div>
+    </div>
+  </div>
+
+  <!-- Services Section -->
+  <div id="storeServicesSection" style="display:none;max-width:1200px;margin:0 auto;padding:0 1.5rem 3rem;">
+    <h2 style="font-family:'Fraunces',serif;font-size:1.75rem;margin-bottom:1.5rem;"><i class="fas fa-concierge-bell" style="color:#6366f1;margin-right:0.5rem;"></i>Nos Services</h2>
+    <div id="storeServiceGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;"></div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div style="background:rgba(255,255,255,0.02);border-top:1px solid rgba(255,255,255,0.05);padding:3rem 1.5rem;">
+    <div style="max-width:1200px;margin:0 auto;">
+      <h2 style="font-family:'Fraunces',serif;font-size:1.75rem;margin-bottom:1.5rem;text-align:center;"><i class="fas fa-star" style="color:#fbbf24;margin-right:0.5rem;"></i>Avis clients</h2>
+      <div class="swiper reviews-swiper" style="padding-bottom:2.5rem;">
+        <div class="swiper-wrapper" id="reviewsSwiper">
+          <!-- Static reviews -->
+          <div class="swiper-slide">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:1.25rem;padding:1.5rem;">
+              <div style="display:flex;gap:0.25rem;color:#fbbf24;margin-bottom:0.75rem;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+              <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:1rem;">"Livraison super rapide et produits de qualité. Je recommande vivement !"</p>
+              <div style="font-weight:700;font-size:0.85rem;">Aminata D.</div>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:1.25rem;padding:1.5rem;">
+              <div style="display:flex;gap:0.25rem;color:#fbbf24;margin-bottom:0.75rem;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+              <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:1rem;">"Commande via WhatsApp très simple. Boutique professionnelle, bravo !"</p>
+              <div style="font-weight:700;font-size:0.85rem;">Moussa K.</div>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:1.25rem;padding:1.5rem;">
+              <div style="display:flex;gap:0.25rem;color:#fbbf24;margin-bottom:0.75rem;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+              <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:1rem;">"J'ai scanné le QR et en 2 secondes j'étais sur la boutique. Trop pratique !"</p>
+              <div style="font-weight:700;font-size:0.85rem;">Fatou B.</div>
+            </div>
+          </div>
+          <div class="swiper-slide">
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:1.25rem;padding:1.5rem;">
+              <div style="display:flex;gap:0.25rem;color:#fbbf24;margin-bottom:0.75rem;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+              <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:1rem;">"Produits authentiques, prix corrects. Reviens souvent !"</p>
+              <div style="font-weight:700;font-size:0.85rem;">Ibrahima S.</div>
+            </div>
+          </div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background:#0b1120;border-top:1px solid rgba(255,255,255,0.05);padding:2rem 1.5rem;text-align:center;">
+    <div id="storeFooterName" style="font-family:'Fraunces',serif;font-size:1.4rem;color:#f97316;margin-bottom:0.5rem;"></div>
+    <div id="storeFooterAddress" style="color:#64748b;font-size:0.85rem;margin-bottom:1rem;"></div>
+    <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
+      <button class="btn-whatsapp" style="width:auto;padding:0.6rem 1.5rem;" id="footerWABtn" onclick="openWA('bonjour')">
+        <i class="fab fa-whatsapp"></i> Nous écrire sur WhatsApp
+      </button>
+    </div>
+    <div style="color:#334155;font-size:0.7rem;margin-top:1.5rem;">Propulsé par <strong style="color:#f97316;">ShopQR</strong></div>
+  </footer>
+
+  <!-- FAB WhatsApp -->
+  <div class="fab-wa" onclick="openWA('bonjour')" title="Commander sur WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Product Modal -->
+<div class="modal-backdrop" id="productModal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+      <div style="font-family:'Fraunces',serif;font-size:1.2rem;" id="productModalTitle">Ajouter un produit</div>
+      <button onclick="closeModal('productModal')" style="background:rgba(255,255,255,0.07);border:none;color:#94a3b8;width:36px;height:36px;border-radius:0.5rem;cursor:pointer;font-size:1rem;">✕</button>
+    </div>
+    <input type="hidden" id="editProductIdx" value="-1" />
+    <div style="display:grid;gap:1rem;">
+      <div class="upload-zone" onclick="document.getElementById('productImgInput').click()" id="productImgZone" style="padding:1rem;">
+        <input type="file" id="productImgInput" accept="image/*" style="display:none;" onchange="handleProductImg(event)"/>
+        <div id="productImgPreviewWrap" style="display:none;"><img id="productImgPreview" src="" alt="" style="max-height:100px;border-radius:0.5rem;"/></div>
+        <div id="productImgPlaceholder"><i class="fas fa-image" style="font-size:1.5rem;color:#475569;"></i><br/><span style="font-size:0.8rem;color:#64748b;">Image produit</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <div style="grid-column:1/-1;">
+          <label class="label">Nom du produit *</label>
+          <input id="pName" class="input-field" placeholder="Ex: Robe Élégance Noire" />
+        </div>
+        <div>
+          <label class="label">Prix *</label>
+          <input id="pPrice" class="input-field" type="number" placeholder="25000" />
+        </div>
+        <div>
+          <label class="label">Ancien prix (barré)</label>
+          <input id="pOldPrice" class="input-field" type="number" placeholder="35000" />
+        </div>
+        <div>
+          <label class="label">Catégorie</label>
+          <select id="pCategory" class="input-field" style="appearance:none;"></select>
+        </div>
+        <div>
+          <label class="label">Stock</label>
+          <input id="pStock" class="input-field" type="number" placeholder="10" />
+        </div>
+        <div style="grid-column:1/-1;">
+          <label class="label">Description</label>
+          <textarea id="pDesc" class="input-field" placeholder="Décrivez votre produit…" style="min-height:60px;"></textarea>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label class="label">Badges</label>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.85rem;"><input type="checkbox" id="pBadgeNew" /> <span class="badge badge-new">Nouveau</span></label>
+            <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.85rem;"><input type="checkbox" id="pBadgePromo" /> <span class="badge badge-promo">Promo</span></label>
+            <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.85rem;"><input type="checkbox" id="pBadgeBest" /> <span class="badge badge-best">Best Seller</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+      <button class="btn-save" onclick="saveProduct()" style="flex:1;"><i class="fas fa-save"></i> Enregistrer</button>
+      <button class="btn-outline" onclick="closeModal('productModal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Service Modal -->
+<div class="modal-backdrop" id="serviceModal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+      <div style="font-family:'Fraunces',serif;font-size:1.2rem;">Ajouter un service</div>
+      <button onclick="closeModal('serviceModal')" style="background:rgba(255,255,255,0.07);border:none;color:#94a3b8;width:36px;height:36px;border-radius:0.5rem;cursor:pointer;font-size:1rem;">✕</button>
+    </div>
+    <input type="hidden" id="editServiceIdx" value="-1" />
+    <div style="display:grid;gap:1rem;">
+      <div class="upload-zone" onclick="document.getElementById('serviceImgInput').click()" id="serviceImgZone" style="padding:1rem;">
+        <input type="file" id="serviceImgInput" accept="image/*" style="display:none;" onchange="handleServiceImg(event)"/>
+        <div id="serviceImgPreviewWrap" style="display:none;"><img id="serviceImgPreview" src="" alt="" style="max-height:100px;border-radius:0.5rem;"/></div>
+        <div id="serviceImgPlaceholder"><i class="fas fa-image" style="font-size:1.5rem;color:#475569;"></i><br/><span style="font-size:0.8rem;color:#64748b;">Image service</span></div>
+      </div>
+      <div>
+        <label class="label">Nom du service *</label>
+        <input id="svcName" class="input-field" placeholder="Ex: Coiffure Tresses, Massage Relaxant…" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <div>
+          <label class="label">Prix</label>
+          <input id="svcPrice" class="input-field" type="number" placeholder="15000" />
+        </div>
+        <div>
+          <label class="label">Durée</label>
+          <input id="svcDuration" class="input-field" placeholder="Ex: 1h30" />
+        </div>
+      </div>
+      <div>
+        <label class="label">Description</label>
+        <textarea id="svcDesc" class="input-field" placeholder="Décrivez ce service…" style="min-height:60px;"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+      <button class="btn-save" onclick="saveService()" style="flex:1;"><i class="fas fa-save"></i> Enregistrer</button>
+      <button class="btn-outline" onclick="closeModal('serviceModal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ── STATE ──
+let shopData = {
+  name: '', slogan: '', desc: '', whatsapp: '', category: 'mode',
+  url: '', address: '',
+  logoData: null, bannerData: null,
+  colorPrimary: '#f97316', colorSecondary: '#6366f1', colorBg: '#0f172a',
+  promoText: '', deliveryText: '',
+  products: [], services: [], categories: [],
+  reservationMsg: 'Bonjour, je souhaite réserver un rendez-vous'
+};
+let qrInstance = null;
+let currentProductImg = null;
+let currentServiceImg = null;
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', () => {
+  // Load from localStorage
+  const saved = localStorage.getItem('shopqr_data');
+  if (saved) {
+    try { shopData = { ...shopData, ...JSON.parse(saved) }; } catch(e) {}
+  }
+  setTimeout(() => {
+    document.getElementById('splash').style.opacity = '0';
+    document.getElementById('splash').style.transition = 'opacity 0.5s';
+    setTimeout(() => { document.getElementById('splash').style.display = 'none'; }, 500);
+  }, 2000);
+  AOS.init({ duration: 700, once: true, easing: 'ease-out-cubic' });
+  // Check URL param for direct store view
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('view') === 'store') { openStore(); }
+});
+
+// ── NAVIGATION ──
+function goHome() {
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('storeView').style.display = 'none';
+  document.getElementById('landing').style.display = 'block';
+}
+function openAdmin() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('storeView').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  populateAdminFields();
+}
+function openStore() {
+  saveAll();
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('storeView').style.display = 'block';
+  renderStore();
+  initSwiper();
+  window.scrollTo(0, 0);
+}
+function previewDemo() {
+  // Load demo data
+  shopData.name = 'Fatou Mode Dakar';
+  shopData.slogan = 'Style & Élégance Africaine';
+  shopData.desc = 'Votre boutique de mode premium au cœur de Dakar. Découvrez nos collections exclusives.';
+  shopData.whatsapp = '+221771234567';
+  shopData.promoText = '-20% sur toutes les robes ce weekend ! 🎉';
+  shopData.deliveryText = 'Livraison gratuite dès 25 000 FCFA';
+  shopData.address = 'Plateau, Dakar, Sénégal';
+  shopData.url = window.location.href;
+  if (!shopData.products.length) {
+    shopData.products = [
+      { name:'Robe Boubou Royal', price:35000, oldPrice:45000, desc:'Boubou traditionnel brodé main, tissu wax premium', category:'Robes', stock:5, badges:['Promo','Best Seller'], imgData: null },
+      { name:'Ensemble Wax Moderne', price:28000, oldPrice:0, desc:'Ensemble deux pièces moderne, coupe ajustée', category:'Ensembles', stock:8, badges:['Nouveau'], imgData: null },
+      { name:'Robe Soirée Élégance', price:55000, oldPrice:70000, desc:'Robe de soirée en tissu satiné, parfaite pour les cérémonies', category:'Robes', stock:3, badges:['Best Seller'], imgData: null },
+      { name:'Tenue Mariée Africaine', price:85000, oldPrice:0, desc:'Tenue de mariée complète, broderies dorées', category:'Mariée', stock:2, badges:['Nouveau','Promo'], imgData: null }
+    ];
+    shopData.categories = ['Robes','Ensembles','Mariée','Accessoires'];
+  }
+  openStore();
+}
+
+// ── ADMIN: SECTION SWITCHING ──
+function showSection(id, el) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  const titles = { sInfo:'Infos boutique', sAppearance:'Apparence', sProducts:'Produits', sServices:'Services', sQR:'QR Code', sPreview:'Aperçu boutique' };
+  document.getElementById('topbarTitle').textContent = titles[id] || id;
+  if (id === 'sPreview') updateInlinePreview();
+  if (id === 'sQR') updateQRURLDisplay();
+  closeSidebarMobile();
+}
+function toggleSidebar() {
+  document.getElementById('adminSidebar').classList.toggle('open');
+  const ov = document.getElementById('sidebarOverlay');
+  ov.style.display = ov.style.display === 'none' ? 'block' : 'none';
+}
+function closeSidebarMobile() {
+  if (window.innerWidth < 769) {
+    document.getElementById('adminSidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').style.display = 'none';
+  }
+}
+
+// ── ADMIN: POPULATE FIELDS ──
+function populateAdminFields() {
+  const f = (id, val) => { const el = document.getElementById(id); if(el) el.value = val||''; };
+  f('shopName', shopData.name); f('shopSlogan', shopData.slogan);
+  f('shopDesc', shopData.desc); f('shopWA', shopData.whatsapp);
+  f('shopURL', shopData.url); f('shopAddress', shopData.address);
+  f('promoText', shopData.promoText); f('deliveryText', shopData.deliveryText);
+  f('reservationMsg', shopData.reservationMsg);
+  if (shopData.category) document.getElementById('shopCategory').value = shopData.category;
+  if (shopData.logoData) {
+    document.getElementById('logoPreview').src = shopData.logoData;
+    document.getElementById('logoPreviewWrap').style.display = 'block';
+    document.getElementById('logoPlaceholder').style.display = 'none';
+  }
+  if (shopData.bannerData) {
+    document.getElementById('bannerPreview').src = shopData.bannerData;
+    document.getElementById('bannerPreviewWrap').style.display = 'block';
+    document.getElementById('bannerPlaceholder').style.display = 'none';
+  }
+  renderCategoryList();
+  renderProductList();
+  renderServiceList();
+  updateQRURLDisplay();
+}
+
+// ── SAVE ALL ──
+function saveAll() {
+  shopData.name = document.getElementById('shopName')?.value || shopData.name;
+  shopData.slogan = document.getElementById('shopSlogan')?.value || shopData.slogan;
+  shopData.desc = document.getElementById('shopDesc')?.value || shopData.desc;
+  shopData.whatsapp = document.getElementById('shopWA')?.value || shopData.whatsapp;
+  shopData.url = document.getElementById('shopURL')?.value || shopData.url;
+  shopData.address = document.getElementById('shopAddress')?.value || shopData.address;
+  shopData.category = document.getElementById('shopCategory')?.value || shopData.category;
+  shopData.promoText = document.getElementById('promoText')?.value || shopData.promoText;
+  shopData.deliveryText = document.getElementById('deliveryText')?.value || shopData.deliveryText;
+  shopData.reservationMsg = document.getElementById('reservationMsg')?.value || shopData.reservationMsg;
+  shopData.colorPrimary = document.getElementById('colorPrimary')?.value || shopData.colorPrimary;
+  shopData.colorSecondary = document.getElementById('colorSecondary')?.value || shopData.colorSecondary;
+  shopData.colorBg = document.getElementById('colorBg')?.value || shopData.colorBg;
+  localStorage.setItem('shopqr_data', JSON.stringify(shopData));
+  showToast('Boutique enregistrée !', 'success');
+  updateQRURLDisplay();
+}
+
+// ── COLORS ──
+function updateColors() {
+  shopData.colorPrimary = document.getElementById('colorPrimary').value;
+  shopData.colorSecondary = document.getElementById('colorSecondary').value;
+  shopData.colorBg = document.getElementById('colorBg').value;
+  document.getElementById('colorPrimaryHex').value = shopData.colorPrimary;
+  document.getElementById('colorSecondaryHex').value = shopData.colorSecondary;
+  document.getElementById('colorBgHex').value = shopData.colorBg;
+}
+function syncColor(inputId, hexEl) {
+  const v = hexEl.value;
+  if (/^#[0-9A-Fa-f]{6}$/.test(v)) document.getElementById(inputId).value = v;
+}
+
+// ── UPLOADS ──
+function handleLogoUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    shopData.logoData = ev.target.result;
+    document.getElementById('logoPreview').src = shopData.logoData;
+    document.getElementById('logoPreviewWrap').style.display = 'block';
+    document.getElementById('logoPlaceholder').style.display = 'none';
+    updateQRLogoOverlay();
+  };
+  reader.readAsDataURL(file);
+}
+function handleBannerUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    shopData.bannerData = ev.target.result;
+    document.getElementById('bannerPreview').src = shopData.bannerData;
+    document.getElementById('bannerPreviewWrap').style.display = 'block';
+    document.getElementById('bannerPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+function handleProductImg(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentProductImg = ev.target.result;
+    document.getElementById('productImgPreview').src = currentProductImg;
+    document.getElementById('productImgPreviewWrap').style.display = 'block';
+    document.getElementById('productImgPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+function handleServiceImg(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentServiceImg = ev.target.result;
+    document.getElementById('serviceImgPreview').src = currentServiceImg;
+    document.getElementById('serviceImgPreviewWrap').style.display = 'block';
+    document.getElementById('serviceImgPlaceholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── CATEGORIES ──
+function addCategory() {
+  const val = document.getElementById('newCategory').value.trim();
+  if (!val) return;
+  if (!shopData.categories.includes(val)) {
+    shopData.categories.push(val);
+    renderCategoryList();
+    document.getElementById('newCategory').value = '';
+  }
+}
+function renderCategoryList() {
+  const el = document.getElementById('categoryList');
+  if (!el) return;
+  el.innerHTML = shopData.categories.map((c,i) =>
+    `<div style="display:flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:0.3rem 0.75rem;border-radius:100px;font-size:0.8rem;">
+      ${c} <button onclick="removeCategory(${i})" style="background:none;border:none;color:#f87171;cursor:pointer;padding:0;margin-left:0.2rem;font-size:0.7rem;">✕</button>
+    </div>`
+  ).join('');
+}
+function removeCategory(i) {
+  shopData.categories.splice(i, 1);
+  renderCategoryList();
+}
+
+// ── PRODUCTS ──
+function openProductModal(idx = -1) {
+  currentProductImg = null;
+  const m = document.getElementById('productModal');
+  document.getElementById('editProductIdx').value = idx;
+  document.getElementById('productModalTitle').textContent = idx === -1 ? 'Ajouter un produit' : 'Modifier le produit';
+  // Reset
+  ['pName','pPrice','pOldPrice','pStock','pDesc'].forEach(id => document.getElementById(id).value = '');
+  ['pBadgeNew','pBadgePromo','pBadgeBest'].forEach(id => document.getElementById(id).checked = false);
+  document.getElementById('productImgPreviewWrap').style.display = 'none';
+  document.getElementById('productImgPlaceholder').style.display = 'block';
+  // Populate category select
+  const sel = document.getElementById('pCategory');
+  sel.innerHTML = '<option value="">-- Sans catégorie --</option>' + shopData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  // Fill if editing
+  if (idx >= 0) {
+    const p = shopData.products[idx];
+    document.getElementById('pName').value = p.name || '';
+    document.getElementById('pPrice').value = p.price || '';
+    document.getElementById('pOldPrice').value = p.oldPrice || '';
+    document.getElementById('pStock').value = p.stock || '';
+    document.getElementById('pDesc').value = p.desc || '';
+    sel.value = p.category || '';
+    if (p.badges) {
+      document.getElementById('pBadgeNew').checked = p.badges.includes('Nouveau');
+      document.getElementById('pBadgePromo').checked = p.badges.includes('Promo');
+      document.getElementById('pBadgeBest').checked = p.badges.includes('Best Seller');
+    }
+    if (p.imgData) {
+      currentProductImg = p.imgData;
+      document.getElementById('productImgPreview').src = p.imgData;
+      document.getElementById('productImgPreviewWrap').style.display = 'block';
+      document.getElementById('productImgPlaceholder').style.display = 'none';
+    }
+  }
+  m.classList.add('open');
+}
+function saveProduct() {
+  const name = document.getElementById('pName').value.trim();
+  if (!name) { showToast('Nom du produit requis','error'); return; }
+  const badges = [];
+  if (document.getElementById('pBadgeNew').checked) badges.push('Nouveau');
+  if (document.getElementById('pBadgePromo').checked) badges.push('Promo');
+  if (document.getElementById('pBadgeBest').checked) badges.push('Best Seller');
+  const product = {
+    name, price: parseFloat(document.getElementById('pPrice').value)||0,
+    oldPrice: parseFloat(document.getElementById('pOldPrice').value)||0,
+    stock: parseInt(document.getElementById('pStock').value)||0,
+    desc: document.getElementById('pDesc').value,
+    category: document.getElementById('pCategory').value,
+    badges, imgData: currentProductImg
+  };
+  const idx = parseInt(document.getElementById('editProductIdx').value);
+  if (idx >= 0) shopData.products[idx] = product;
+  else shopData.products.push(product);
+  renderProductList();
+  closeModal('productModal');
+  localStorage.setItem('shopqr_data', JSON.stringify(shopData));
+  showToast('Produit enregistré !', 'success');
+}
+function renderProductList() {
+  const el = document.getElementById('productList');
+  if (!el) return;
+  if (!shopData.products.length) {
+    el.innerHTML = `<div style="text-align:center;padding:3rem;color:#475569;grid-column:1/-1;border:2px dashed rgba(255,255,255,0.07);border-radius:1rem;"><i class="fas fa-box-open" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;"></i>Aucun produit.</div>`;
+    return;
+  }
+  el.innerHTML = shopData.products.map((p,i) => {
+    const discount = p.oldPrice > p.price ? Math.round((1 - p.price/p.oldPrice)*100) : 0;
+    const stockClass = p.stock > 5 ? 'stock-ok' : p.stock > 0 ? 'stock-low' : 'stock-out';
+    const stockLabel = p.stock > 5 ? `✓ En stock (${p.stock})` : p.stock > 0 ? `⚠ Stock limité (${p.stock})` : '✕ Rupture';
+    return `<div class="product-card-admin">
+      <div style="height:120px;overflow:hidden;border-radius:0.75rem;margin-bottom:0.75rem;background:${!p.imgData?'linear-gradient(135deg,#1e293b,#0f172a)':''};">
+        ${p.imgData ? `<img src="${p.imgData}" style="width:100%;height:100%;object-fit:cover;border-radius:0.75rem;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;">📦</div>`}
+      </div>
+      <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.4rem;">${(p.badges||[]).map(b => `<span class="badge badge-${b==='Nouveau'?'new':b==='Promo'?'promo':'best'}">${b}</span>`).join('')}</div>
+      <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">${p.name}</div>
+      ${p.category ? `<div style="font-size:0.7rem;color:#64748b;margin-bottom:0.25rem;">${p.category}</div>` : ''}
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+        <span style="font-family:'Fraunces',serif;color:#f97316;font-size:1rem;">${fmtPrice(p.price)}</span>
+        ${p.oldPrice ? `<span style="color:#64748b;font-size:0.75rem;text-decoration:line-through;">${fmtPrice(p.oldPrice)}</span>` : ''}
+        ${discount ? `<span class="discount-pill">-${discount}%</span>` : ''}
+      </div>
+      <div class="${stockClass}">${stockLabel}</div>
+      <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+        <button class="btn-outline" style="flex:1;padding:0.4rem;font-size:0.75rem;" onclick="openProductModal(${i})"><i class="fas fa-edit"></i> Modifier</button>
+        <button class="btn-danger" onclick="deleteProduct(${i})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteProduct(i) {
+  shopData.products.splice(i, 1);
+  renderProductList();
+  localStorage.setItem('shopqr_data', JSON.stringify(shopData));
+  showToast('Produit supprimé', 'success');
+}
+
+// ── SERVICES ──
+function openServiceModal(idx = -1) {
+  currentServiceImg = null;
+  document.getElementById('editServiceIdx').value = idx;
+  ['svcName','svcPrice','svcDuration','svcDesc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('serviceImgPreviewWrap').style.display = 'none';
+  document.getElementById('serviceImgPlaceholder').style.display = 'block';
+  if (idx >= 0) {
+    const s = shopData.services[idx];
+    document.getElementById('svcName').value = s.name||'';
+    document.getElementById('svcPrice').value = s.price||'';
+    document.getElementById('svcDuration').value = s.duration||'';
+    document.getElementById('svcDesc').value = s.desc||'';
+    if (s.imgData) {
+      currentServiceImg = s.imgData;
+      document.getElementById('serviceImgPreview').src = s.imgData;
+      document.getElementById('serviceImgPreviewWrap').style.display = 'block';
+      document.getElementById('serviceImgPlaceholder').style.display = 'none';
+    }
+  }
+  document.getElementById('serviceModal').classList.add('open');
+}
+function saveService() {
+  const name = document.getElementById('svcName').value.trim();
+  if (!name) { showToast('Nom du service requis','error'); return; }
+  const svc = {
+    name, price: parseFloat(document.getElementById('svcPrice').value)||0,
+    duration: document.getElementById('svcDuration').value,
+    desc: document.getElementById('svcDesc').value,
+    imgData: currentServiceImg
+  };
+  const idx = parseInt(document.getElementById('editServiceIdx').value);
+  if (idx >= 0) shopData.services[idx] = svc;
+  else shopData.services.push(svc);
+  renderServiceList();
+  closeModal('serviceModal');
+  localStorage.setItem('shopqr_data', JSON.stringify(shopData));
+  showToast('Service enregistré !', 'success');
+}
+function renderServiceList() {
+  const el = document.getElementById('serviceList');
+  if (!el) return;
+  if (!shopData.services.length) {
+    el.innerHTML = `<div style="text-align:center;padding:3rem;color:#475569;grid-column:1/-1;border:2px dashed rgba(255,255,255,0.07);border-radius:1rem;"><i class="fas fa-concierge-bell" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;"></i>Aucun service.</div>`;
+    return;
+  }
+  el.innerHTML = shopData.services.map((s,i) => `
+    <div class="product-card-admin">
+      <div style="height:100px;overflow:hidden;border-radius:0.75rem;margin-bottom:0.75rem;background:${!s.imgData?'linear-gradient(135deg,#1e293b,#0f172a)':''};">
+        ${s.imgData ? `<img src="${s.imgData}" style="width:100%;height:100%;object-fit:cover;border-radius:0.75rem;" />` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;">💆</div>`}
+      </div>
+      <div style="font-weight:700;font-size:0.9rem;">${s.name}</div>
+      ${s.duration ? `<div style="font-size:0.75rem;color:#64748b;">⏱ ${s.duration}</div>` : ''}
+      ${s.price ? `<div style="font-family:'Fraunces',serif;color:#6366f1;font-size:1rem;margin-top:0.25rem;">${fmtPrice(s.price)}</div>` : ''}
+      <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+        <button class="btn-outline" style="flex:1;padding:0.4rem;font-size:0.75rem;" onclick="openServiceModal(${i})"><i class="fas fa-edit"></i></button>
+        <button class="btn-danger" onclick="deleteService(${i})"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+function deleteService(i) {
+  shopData.services.splice(i, 1);
+  renderServiceList();
+  localStorage.setItem('shopqr_data', JSON.stringify(shopData));
+}
+
+// ── QR CODE ──
+function updateQRURLDisplay() {
+  const url = shopData.url || document.getElementById('shopURL')?.value || window.location.href;
+  const el = document.getElementById('qrURLDisplay');
+  if (el) el.textContent = url || 'Configurez le lien dans "Infos boutique"';
+}
+function generateQR() {
+  const url = shopData.url || document.getElementById('shopURL')?.value || window.location.href;
+  if (!url) { showToast('Configurez d\'abord le lien dans Infos boutique','error'); return; }
+  const container = document.getElementById('qrcode');
+  container.innerHTML = '';
+  const size = parseInt(document.getElementById('qrSize')?.value)||300;
+  const color = document.getElementById('qrColor')?.value||'#0f172a';
+  const bg = document.getElementById('qrBgColor')?.value||'#ffffff';
+  const ecc = document.getElementById('qrECC')?.value||'M';
+  qrInstance = new QRCode(container, {
+    text: url,
+    width: size,
+    height: size,
+    colorDark: color,
+    colorLight: bg,
+    correctLevel: QRCode.CorrectLevel[ecc]
+  });
+  // Show logo overlay after QR generates
+  setTimeout(() => {
+    updateQRLogoOverlay();
+    showToast('QR Code généré !', 'success');
+  }, 200);
+}
+function updateQRLogoOverlay() {
+  const overlay = document.getElementById('qrLogoOverlay');
+  if (!overlay) return;
+  if (shopData.logoData) {
+    document.getElementById('qrLogoImg').src = shopData.logoData;
+    overlay.style.display = 'flex';
+  } else {
+    overlay.style.display = 'none';
+  }
+}
+function getQRCanvas() {
+  return document.querySelector('#qrcode canvas');
+}
+function downloadQRPNG() {
+  const canvas = getQRCanvas();
+  if (!canvas) { showToast('Générez le QR d\'abord','error'); return; }
+  // Composite with logo
+  const c2 = document.createElement('canvas');
+  const size = canvas.width;
+  c2.width = size + 40; c2.height = size + 70;
+  const ctx = c2.getContext('2d');
+  // White rounded background
+  ctx.fillStyle = '#ffffff';
+  ctx.roundRect(0, 0, c2.width, c2.height, 20);
+  ctx.fill();
+  // QR
+  ctx.drawImage(canvas, 20, 20);
+  // Logo if exists
+  if (shopData.logoData) {
+    const img = new Image();
+    img.onload = () => {
+      const lsize = size * 0.17;
+      const lx = 20 + (size - lsize) / 2;
+      const ly = 20 + (size - lsize) / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lx + lsize/2, ly + lsize/2, lsize/2 + 4, 0, Math.PI*2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(lx + lsize/2, ly + lsize/2, lsize/2, 0, Math.PI*2);
+      ctx.clip();
+      ctx.drawImage(img, lx, ly, lsize, lsize);
+      ctx.restore();
+      // Text
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px Outfit, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(shopData.name || 'Ma Boutique', c2.width/2, size + 48);
+      finishPNGDownload(c2);
+    };
+    img.src = shopData.logoData;
+  } else {
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(shopData.name || 'Ma Boutique', c2.width/2, size + 48);
+    finishPNGDownload(c2);
+  }
+}
+function finishPNGDownload(canvas) {
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `QR_${(shopData.name||'boutique').replace(/\s/g,'_')}.png`;
+  a.click();
+  showToast('PNG téléchargé !', 'success');
+}
+function downloadQRSVG() {
+  const canvas = getQRCanvas();
+  if (!canvas) { showToast('Générez le QR d\'abord','error'); return; }
+  const dataURL = canvas.toDataURL('image/png');
+  const size = canvas.width;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size+40}" height="${size+80}">
+    <rect width="${size+40}" height="${size+80}" rx="16" fill="white"/>
+    <image href="${dataURL}" x="20" y="20" width="${size}" height="${size}"/>
+    <text x="${(size+40)/2}" y="${size+60}" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">${shopData.name||'Ma Boutique'}</text>
+  </svg>`;
+  const blob = new Blob([svg], {type:'image/svg+xml'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `QR_${(shopData.name||'boutique').replace(/\s/g,'_')}.svg`;
+  a.click();
+  showToast('SVG téléchargé !', 'success');
+}
+function downloadQRPDF() {
+  const canvas = getQRCanvas();
+  if (!canvas) { showToast('Générez le QR d\'abord','error'); return; }
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    // Background
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, pageW, pageH, 'F');
+    // Title
+    doc.setTextColor(249, 115, 22);
+    doc.setFontSize(24);
+    doc.setFont('helvetica','bold');
+    doc.text(shopData.name || 'Ma Boutique', pageW/2, 30, {align:'center'});
+    // Slogan
+    if (shopData.slogan) {
+      doc.setTextColor(148, 163, 184);
+      doc.setFontSize(12);
+      doc.setFont('helvetica','normal');
+      doc.text(shopData.slogan, pageW/2, 40, {align:'center'});
+    }
+    // QR image
+    const imgData = canvas.toDataURL('image/png');
+    const qrSize = 100;
+    const qrX = (pageW - qrSize) / 2;
+    doc.addImage(imgData, 'PNG', qrX, 55, qrSize, qrSize);
+    // Instruction
+    doc.setTextColor(241, 245, 249);
+    doc.setFontSize(13);
+    doc.setFont('helvetica','bold');
+    doc.text('Scannez ce QR Code', pageW/2, 170, {align:'center'});
+    doc.setTextColor(100, 116, 139);
+    doc.setFontSize(10);
+    doc.setFont('helvetica','normal');
+    doc.text('pour accéder directement à notre boutique', pageW/2, 178, {align:'center'});
+    // URL
+    if (shopData.url) {
+      doc.setTextColor(99, 102, 241);
+      doc.setFontSize(9);
+      doc.text(shopData.url, pageW/2, 188, {align:'center'});
+    }
+    // WhatsApp
+    if (shopData.whatsapp) {
+      doc.setTextColor(37, 211, 102);
+      doc.setFontSize(11);
+      doc.setFont('helvetica','bold');
+      doc.text('WhatsApp: ' + shopData.whatsapp, pageW/2, 200, {align:'center'});
+    }
+    // Address
+    if (shopData.address) {
+      doc.setTextColor(148, 163, 184);
+      doc.setFontSize(9);
+      doc.setFont('helvetica','normal');
+      doc.text(shopData.address, pageW/2, 210, {align:'center'});
+    }
+    // Footer
+    doc.setFillColor(249, 115, 22);
+    doc.rect(0, pageH-12, pageW, 12, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(8);
+    doc.text('Propulsé par ShopQR — Plateforme e-commerce premium', pageW/2, pageH-4, {align:'center'});
+    doc.save(`QR_${(shopData.name||'boutique').replace(/\s/g,'_')}.pdf`);
+    showToast('PDF téléchargé !', 'success');
+  } catch(e) {
+    showToast('Erreur PDF: '+e.message,'error');
+  }
+}
+
+// ── STORE RENDER ──
+function renderStore() {
+  const d = shopData;
+  // Navbar
+  document.getElementById('storeNavName').textContent = d.name || 'Ma Boutique';
+  document.getElementById('storeNavSlogan').textContent = d.slogan || '';
+  if (d.logoData) {
+    document.getElementById('storeNavLogo').innerHTML = `<img src="${d.logoData}" style="width:100%;height:100%;object-fit:cover;" />`;
+  }
+  // Hero
+  document.getElementById('storeHeroName').textContent = d.name || 'Ma Boutique';
+  document.getElementById('storeHeroSlogan').textContent = d.slogan || '';
+  document.getElementById('storeHeroDesc').textContent = d.desc || '';
+  if (d.bannerData) {
+    const bg = document.getElementById('storeHeroBg');
+    bg.src = d.bannerData;
+    bg.style.display = 'block';
+  }
+  if (d.logoData) {
+    document.getElementById('storeHeroLogo').innerHTML = `<img src="${d.logoData}" style="width:100%;height:100%;object-fit:cover;" />`;
+  }
+  // Promo
+  if (d.promoText) {
+    const pb = document.getElementById('storePromoBar');
+    pb.style.display = 'inline-flex';
+    document.getElementById('storePromoText').textContent = d.promoText;
+  }
+  // Delivery feature pill
+  if (d.deliveryText) {
+    const strip = document.getElementById('featureStripItems');
+    const pill = document.createElement('div');
+    pill.className = 'feature-pill';
+    pill.innerHTML = `<i class="fas fa-truck"></i> ${d.deliveryText}`;
+    strip.prepend(pill);
+  }
+  // Colors
+  document.documentElement.style.setProperty('--accent', d.colorPrimary);
+  document.documentElement.style.setProperty('--accent2', d.colorSecondary);
+  document.getElementById('storeHero').style.background = `linear-gradient(135deg, ${d.colorBg}, #1e293b)`;
+  // Products
+  renderStoreProducts();
+  // Services
+  renderStoreServices();
+  // Footer
+  document.getElementById('storeFooterName').textContent = d.name || 'Ma Boutique';
+  document.getElementById('storeFooterAddress').textContent = d.address || '';
+  // Build category filters
+  const cats = [...new Set(d.products.map(p => p.category).filter(Boolean))];
+  const filterDiv = document.getElementById('storeCatFilters');
+  filterDiv.innerHTML = '<button class="cat-filter active" data-cat="all" onclick="filterStoreProducts(\'all\',this)">Tout</button>';
+  cats.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'cat-filter';
+    b.textContent = c;
+    b.onclick = () => filterStoreProducts(c, b);
+    filterDiv.appendChild(b);
+  });
+}
+
+function renderStoreProducts(filterCat = 'all') {
+  const el = document.getElementById('storeProductGrid');
+  const products = filterCat === 'all' ? shopData.products : shopData.products.filter(p => p.category === filterCat);
+  if (!products.length) {
+    el.innerHTML = `<div style="text-align:center;padding:3rem;color:#475569;grid-column:1/-1;"><i class="fas fa-box-open" style="font-size:2.5rem;margin-bottom:0.75rem;display:block;"></i>Aucun produit disponible.</div>`;
+    return;
+  }
+  el.innerHTML = products.map((p,i) => {
+    const discount = p.oldPrice > p.price ? Math.round((1-p.price/p.oldPrice)*100) : 0;
+    const isReservation = ['salonbeaute','restaurant'].includes(shopData.category);
+    const btnHtml = isReservation
+      ? `<button class="btn-reserve" onclick="openWA('${encodeURIComponent('Bonjour, je souhaite réserver: ' + p.name)}')"><i class="fas fa-calendar-check"></i> Réserver maintenant</button>`
+      : `<button class="btn-whatsapp" onclick="openWA('${encodeURIComponent('Bonjour, je souhaite commander: ' + p.name + ' - ' + fmtPrice(p.price))}')"><i class="fab fa-whatsapp"></i> Commander maintenant</button>`;
+    return `<div class="product-card" data-aos="fade-up" data-aos-delay="${(i%4)*80}">
+      <div class="product-img-wrap">
+        ${p.imgData ? `<img src="${p.imgData}" alt="${p.name}" loading="lazy" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,${shopData.colorSecondary}33,${shopData.colorPrimary}22);display:flex;align-items:center;justify-content:center;font-size:3.5rem;">📦</div>`}
+        <div style="position:absolute;top:0.75rem;left:0.75rem;display:flex;gap:0.3rem;flex-wrap:wrap;">
+          ${(p.badges||[]).map(b => `<span class="badge badge-${b==='Nouveau'?'new':b==='Promo'?'promo':'best'}">${b}</span>`).join('')}
+        </div>
+        ${p.stock === 0 ? '<div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;"><span style="background:#ef4444;color:white;font-weight:700;padding:0.3rem 0.8rem;border-radius:100px;font-size:0.75rem;">Rupture de stock</span></div>' : ''}
+      </div>
+      <div class="product-info">
+        ${p.category ? `<div class="product-cat">${p.category}</div>` : ''}
+        <div class="product-name">${p.name}</div>
+        ${p.desc ? `<div style="font-size:0.78rem;color:#64748b;margin-bottom:0.75rem;line-height:1.4;">${p.desc.slice(0,80)}${p.desc.length>80?'…':''}</div>` : ''}
+        <div class="price-row">
+          <span class="price-new">${fmtPrice(p.price)}</span>
+          ${p.oldPrice ? `<span class="price-old">${fmtPrice(p.oldPrice)}</span>` : ''}
+          ${discount ? `<span class="discount-pill">-${discount}%</span>` : ''}
+        </div>
+        ${p.stock === 0 ? '<div style="color:#f87171;font-size:0.75rem;margin-bottom:0.5rem;font-weight:600;">✕ Rupture de stock</div>' : btnHtml}
+      </div>
+    </div>`;
+  }).join('');
+  // Re-init AOS for new elements
+  AOS.refresh();
+}
+
+function renderStoreServices() {
+  const d = shopData;
+  const el = document.getElementById('storeServiceGrid');
+  const section = document.getElementById('storeServicesSection');
+  if (!d.services.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  el.innerHTML = d.services.map((s,i) => `
+    <div class="product-card" data-aos="fade-up" data-aos-delay="${i*80}">
+      <div class="product-img-wrap">
+        ${s.imgData ? `<img src="${s.imgData}" alt="${s.name}" />` : `<div style="width:100%;height:100%;background:linear-gradient(135deg,${d.colorSecondary}44,${d.colorPrimary}22);display:flex;align-items:center;justify-content:center;font-size:3rem;">💆</div>`}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${s.name}</div>
+        ${s.duration ? `<div style="font-size:0.78rem;color:#64748b;margin-bottom:0.5rem;"><i class="fas fa-clock"></i> ${s.duration}</div>` : ''}
+        ${s.desc ? `<div style="font-size:0.78rem;color:#64748b;margin-bottom:0.75rem;line-height:1.4;">${s.desc.slice(0,80)}${s.desc.length>80?'…':''}</div>` : ''}
+        ${s.price ? `<div class="price-row"><span class="price-new">${fmtPrice(s.price)}</span></div>` : ''}
+        <button class="btn-reserve" onclick="openWA('${encodeURIComponent((d.reservationMsg||'Bonjour, je souhaite réserver') + ': ' + s.name)}')"><i class="fas fa-calendar-check"></i> Réserver maintenant</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterStoreProducts(cat, btn) {
+  document.querySelectorAll('#storeCatFilters .cat-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStoreProducts(cat);
+}
+
+function scrollToProducts() {
+  document.getElementById('storeProductsSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── WHATSAPP ──
+function openWA(msgEncoded) {
+  const wa = shopData.whatsapp?.replace(/\s/g,'').replace(/[^+\d]/g,'');
+  if (!wa) { alert('Numéro WhatsApp non configuré'); return; }
+  let msg;
+  try { msg = decodeURIComponent(msgEncoded); } catch(e) { msg = msgEncoded; }
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ── SWIPER ──
+function initSwiper() {
+  new Swiper('.reviews-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 20,
+    pagination: { el: '.swiper-pagination', clickable: true },
+    breakpoints: {
+      640: { slidesPerView: 2 },
+      1024: { slidesPerView: 3 }
+    }
+  });
+}
+
+// ── INLINE PREVIEW ──
+function updateInlinePreview() {
+  const d = shopData;
+  const el = document.getElementById('inlinePreview');
+  document.getElementById('previewURLBar').textContent = d.url || 'boutique-preview';
+  el.innerHTML = `
+    <div style="background:${d.colorBg};min-height:500px;padding:0;font-family:'Outfit',sans-serif;">
+      <div style="background:rgba(0,0,0,0.5);padding:0.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.07);">
+        <div style="font-weight:800;font-size:0.9rem;color:#f1f5f9;">${d.name||'Nom de la boutique'}</div>
+        <div style="background:linear-gradient(135deg,#25d366,#128c7e);color:white;padding:0.3rem 0.8rem;border-radius:100px;font-size:0.7rem;font-weight:700;display:flex;align-items:center;gap:0.3rem;"><i class="fab fa-whatsapp"></i> Contact</div>
+      </div>
+      <div style="position:relative;height:200px;background:linear-gradient(135deg,${d.colorPrimary}55,${d.colorSecondary}44);overflow:hidden;">
+        ${d.bannerData ? `<img src="${d.bannerData}" style="width:100%;height:100%;object-fit:cover;opacity:0.6;" />` : ''}
+        <div style="position:absolute;inset:0;padding:1.5rem;display:flex;flex-direction:column;justify-content:flex-end;">
+          ${d.logoData ? `<img src="${d.logoData}" style="width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,0.3);margin-bottom:0.5rem;object-fit:cover;" />` : '<div style="font-size:2rem;margin-bottom:0.5rem;">🛍️</div>'}
+          <div style="font-family:\'Fraunces\',serif;font-size:1.5rem;color:#f1f5f9;font-weight:700;">${d.name||'Ma Boutique'}</div>
+          <div style="color:rgba(255,255,255,0.6);font-size:0.8rem;">${d.slogan||''}</div>
+        </div>
+      </div>
+      <div style="padding:1.25rem;">
+        <div style="font-family:\'Fraunces\',serif;font-size:1rem;margin-bottom:0.75rem;color:#f1f5f9;"><i class="fas fa-box" style="color:${d.colorPrimary};margin-right:0.5rem;"></i>Nos Produits</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;">
+          ${(d.products.slice(0,4)).map(p => `
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:0.75rem;overflow:hidden;">
+              <div style="height:80px;background:${p.imgData?'':'linear-gradient(135deg,'+d.colorSecondary+'33,'+d.colorPrimary+'22)'};overflow:hidden;">
+                ${p.imgData ? `<img src="${p.imgData}" style="width:100%;height:100%;object-fit:cover;" />` : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📦</div>'}
+              </div>
+              <div style="padding:0.5rem;">
+                <div style="font-size:0.7rem;font-weight:700;color:#f1f5f9;">${p.name}</div>
+                <div style="font-size:0.75rem;color:${d.colorPrimary};font-weight:700;">${fmtPrice(p.price)}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+        ${!d.products.length ? '<div style="text-align:center;padding:2rem;color:#475569;font-size:0.85rem;">Ajoutez des produits pour les voir ici</div>' : ''}
+      </div>
+    </div>`;
+}
+
+// ── HELPERS ──
+function fmtPrice(n) {
+  if (!n) return '—';
+  return new Intl.NumberFormat('fr-FR', {style:'currency',currency:'XOF',minimumFractionDigits:0}).format(n).replace('XOF','FCFA').trim();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icon = t.querySelector('i');
+  icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+  t.className = `toast ${type}`;
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+// CanvasRenderingContext2D roundRect polyfill
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+    this.beginPath();
+    this.moveTo(x+r,y);
+    this.lineTo(x+w-r,y);
+    this.quadraticCurveTo(x+w,y,x+w,y+r);
+    this.lineTo(x+w,y+h-r);
+    this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    this.lineTo(x+r,y+h);
+    this.quadraticCurveTo(x,y+h,x,y+h-r);
+    this.lineTo(x,y+r);
+    this.quadraticCurveTo(x,y,x+r,y);
+    this.closePath();
+    return this;
+  };
+}
+
+// GSAP Animations on landing
+window.addEventListener('load', () => {
+  if (document.getElementById('landing').style.display !== 'none') {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.from('.hero-title', { opacity:0, y:30, duration:0.8, delay:2.2 });
+    gsap.from('.hero-sub', { opacity:0, y:20, duration:0.7, delay:2.5 });
+  }
+});
+</script>
+</body>
+</html>
